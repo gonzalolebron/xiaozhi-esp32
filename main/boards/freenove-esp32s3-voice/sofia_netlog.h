@@ -81,7 +81,9 @@ static void SenderTask(void*) {
     sockaddr_in dest = {};
     std::string host;
     TickType_t checked = 0;
-    char batch[kBatchBytes + kLineBytes];
+    // static: off the stack, since v2.6.0 builds with -Werror=frame-larger-than=1536. Only this
+    // task ever touches it, so sharing one buffer is safe.
+    static char batch[kBatchBytes + kLineBytes];
     for (;;) {
         Line first;
         if (xQueueReceive(g_queue, &first, portMAX_DELAY) != pdTRUE) continue;
